@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Aid Award Letter Decoder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;font-size:13px;background:#f8f8f7;color:#1a1a1a}
+input,select,button,textarea{font-family:inherit;font-size:13px}
+.app{max-width:860px;margin:0 auto;padding:1rem 1rem 3rem}
+.banner{background:#3C3489;border-radius:12px;padding:18px 22px;margin-bottom:1rem}
+.banner h1{font-size:20px;font-weight:500;color:#fff;margin-bottom:3px}
+.banner p{font-size:12px;color:#CECBF6}
+.tabs{display:flex;border-bottom:2px solid #7F77DD;background:#fff;border-radius:10px 10px 0 0;margin-bottom:1rem}
+.tab{padding:10px 20px;cursor:pointer;font-size:13px;font-weight:500;color:#888;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-2px}
+.tab.on{color:#3C3489;border-bottom-color:#7F77DD;background:#fff}
+.tab:hover:not(.on){background:#f3f3ff}
+.pane{display:none}
+.pane.on{display:block}
+.card{background:#fff;border:0.5px solid #ddd;border-radius:10px;margin-bottom:12px;overflow:hidden}
+.card-head{display:flex;align-items:center;padding:11px 16px;gap:10px;cursor:pointer;user-select:none}
+.card-title{font-size:13px;font-weight:500}
+.card-sub{font-size:11px;margin-top:1px;opacity:.7}
+.card-total{font-size:15px;font-weight:500;text-align:right;min-width:100px}
+.chev{font-size:10px;color:#bbb;margin-left:4px}
+.card-body{border-top:0.5px solid #f0f0f0}
+.card-body.hide{display:none}
+.irow{display:grid;grid-template-columns:1fr 160px;align-items:center;padding:9px 16px;border-bottom:0.5px solid #f5f5f5;gap:10px;cursor:text}
+.irow:last-child{border-bottom:none}
+.irow:hover{background:#fafafa}
+.ilabel{font-size:12px;color:#333}
+.ilabel small{display:block;font-size:10px;color:#bbb;margin-top:1px}
+.iwrap{position:relative}
+.iwrap::before{content:"$";position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#bbb;font-size:12px;pointer-events:none}
+.iwrap input{width:100%;height:34px;padding:0 8px 0 20px;border:1px solid #ddd;border-radius:6px;font-size:13px;color:#1a1a1a;background:#fff;text-align:right;outline:none}
+.iwrap input:focus{border-color:#7F77DD;box-shadow:0 0 0 2px rgba(127,119,221,.12)}
+.computed{height:34px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;border-radius:6px;font-size:13px;font-weight:500}
+.subtotal{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:13px;font-weight:500}
+.stripe{padding:6px 16px;font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.result{border-radius:10px;padding:14px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.result-label{font-size:13px;font-weight:500}
+.result-sub{font-size:11px;margin-top:3px;opacity:.8}
+.result-val{font-size:22px;font-weight:500;text-align:right;white-space:nowrap}
+.purple-lt{background:#EEEDFE} .on-purple-lt{color:#3C3489}
+.purple-dark{background:#3C3489} .on-purple-dark{color:#fff}
+.teal-lt{background:#E1F5EE} .on-teal-lt{color:#085041}
+.amber-lt{background:#FAEEDA} .on-amber-lt{color:#633806}
+.blue-lt{background:#E6F1FB} .on-blue-lt{color:#0C447C}
+.gray-lt{background:#F1EFE8} .on-gray-lt{color:#444441}
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;margin-left:8px}
+.notes-wrap{padding:12px 16px}
+.notes-wrap label{display:block;font-size:10px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.notes-wrap textarea{width:100%;border:1px solid #ddd;border-radius:7px;padding:8px 10px;font-size:12px;resize:vertical;min-height:70px;outline:none}
+.notes-wrap textarea:focus{border-color:#7F77DD}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{height:36px;padding:0 16px;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer}
+.btn-green{background:#1D9E75;color:#fff} .btn-green:hover{background:#0F6E56}
+.btn-purple{background:#7F77DD;color:#fff} .btn-purple:hover{background:#534AB7}
+.btn-ghost{background:none;color:#999;border:1px solid #ddd;margin-left:auto}
+.comp-form{background:#fff;border:0.5px solid #ddd;border-radius:10px;padding:16px;margin-bottom:12px}
+.comp-form h3{font-size:13px;font-weight:500;color:#3C3489;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #EEEDFE}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.field label{display:block;font-size:10px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.field .fw{position:relative}
+.field .fw::before{content:"$";position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#bbb;font-size:12px;pointer-events:none}
+.field .fw input,.field .tw input{width:100%;height:34px;border:1px solid #ddd;border-radius:6px;font-size:12px;color:#1a1a1a;outline:none}
+.field .fw input{padding:0 8px 0 20px;text-align:right}
+.field .tw input{padding:0 10px;text-align:left}
+.field .fw input:focus,.field .tw input:focus{border-color:#7F77DD}
+.btn-add{height:34px;padding:0 16px;background:#7F77DD;color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer}
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:0.5px solid #ddd}
+table{width:100%;border-collapse:collapse;font-size:12px}
+table th{padding:9px 12px;background:#3C3489;color:#fff;font-size:10px;font-weight:500;text-transform:uppercase;text-align:left;white-space:nowrap}
+table th:not(:first-child){text-align:right}
+table td{padding:8px 12px;border-bottom:0.5px solid #f0f0f0;vertical-align:middle}
+table td:not(:first-child){text-align:right;font-weight:500}
+.sec-row td{background:#f5f4ff;color:#3C3489;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.c-green{color:#1D9E75!important} .c-red{color:#D85A30!important} .c-gray{color:#aaa}
+.del-btn{background:none;border:none;color:#ccc;cursor:pointer;font-size:13px;padding:2px 5px;border-radius:4px}
+.empty-state{text-align:center;padding:2.5rem;color:#aaa;font-size:13px;border:1.5px dashed #ddd;border-radius:10px}
+.toast{display:none;position:fixed;bottom:20px;right:20px;background:#1D9E75;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:500;z-index:9999}
+.toast.show{display:block}
+@media(max-width:580px){.irow{grid-template-columns:1fr 110px}.result-val{font-size:17px}.fg3{grid-template-columns:1fr 1fr}}
+@media print{.actions,.toast,.tabs{display:none!important}.pane{display:block!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="banner">
+  <div style="font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:#AFA9EC;margin-bottom:4px">Financial Aid Workbook</div>
+  <h1>Award Letter Decoder</h1>
+  <p>Enter your award letter numbers to see your real costs, free money, loans, and projected semester bill.</p>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="switchTab('decoder',this)">Award Letter Decoder</button>
+  <button class="tab" onclick="switchTab('compare',this)">School Comparison</button>
+</div>
+
+<div class="pane on" id="pane-decoder">
+
+  <div class="card">
+    <div class="card-head purple-dark" style="cursor:default">
+      <div style="flex:1"><div class="card-title on-purple-dark">School information</div></div>
+    </div>
+    <div class="card-body" style="padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><label style="font-size:10px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">School name</label>
+      <input type="text" id="school-name" placeholder="e.g. Howard University" style="width:100%;height:34px;padding:0 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;outline:none" oninput="save()" onchange="save()" onkeyup="save()"></div>
+      <div><label style="font-size:10px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Academic year</label>
+      <input type="text" id="school-year" placeholder="e.g. 2025-2026" style="width:100%;height:34px;padding:0 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;outline:none" oninput="save()" onchange="save()" onkeyup="save()"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head purple-lt" onclick="tog(this)">
+      <div style="flex:1"><div class="card-title on-purple-lt">Cost of Attendance (COA)</div><div class="card-sub on-purple-lt">What the school says it costs to attend</div></div>
+      <div class="card-total on-purple-lt" id="h-coa">$0</div><div class="chev">&#9660;</div>
+    </div>
+    <div class="card-body">
+      <div class="stripe purple-lt on-purple-lt" style="opacity:.8">Direct costs — billed by the school</div>
+      <div class="irow"><div class="ilabel">Tuition &amp; fees<small>Charged directly by the school</small></div><div class="iwrap"><input type="number" id="tuition" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">On-campus housing (room)<small>If living in a dorm</small></div><div class="iwrap"><input type="number" id="room" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Meal plan (board)<small>Campus dining plan</small></div><div class="iwrap"><input type="number" id="board" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="stripe purple-lt on-purple-lt" style="opacity:.8;margin-top:2px">Indirect costs — not billed by the school</div>
+      <div class="irow"><div class="ilabel">Books, materials &amp; supplies<small>Textbooks, notebook, laptop</small></div><div class="iwrap"><input type="number" id="books" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Personal expenses<small>Toiletries, clothing, household items</small></div><div class="iwrap"><input type="number" id="personal" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Transportation<small>Commuting, gas, transit, parking</small></div><div class="iwrap"><input type="number" id="transport" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="subtotal purple-lt"><span class="on-purple-lt">Total Cost of Attendance</span><span class="on-purple-lt" id="t-coa">$0</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head teal-lt" onclick="tog(this)">
+      <div style="flex:1"><div class="card-title on-teal-lt">Grants &amp; Scholarships &nbsp;<span class="badge" style="background:#1D9E75;color:#fff">Free Money</span></div><div class="card-sub on-teal-lt">Does not have to be paid back</div></div>
+      <div class="card-total on-teal-lt" id="h-free">$0</div><div class="chev">&#9660;</div>
+    </div>
+    <div class="card-body">
+      <div class="stripe teal-lt on-teal-lt" style="opacity:.8">Federal grants</div>
+      <div class="irow"><div class="ilabel">Federal Pell Grant<small>Need-based federal grant</small></div><div class="iwrap"><input type="number" id="pell" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Federal SEOG Grant<small>Supplemental grant for highest-need students</small></div><div class="iwrap"><input type="number" id="seog" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Other federal grants</div><div class="iwrap"><input type="number" id="fed-other" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="stripe teal-lt on-teal-lt" style="opacity:.8;margin-top:2px">State grants</div>
+      <div class="irow"><div class="ilabel">State grant<small>From your state higher education agency</small></div><div class="iwrap"><input type="number" id="state-grant" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Other state aid</div><div class="iwrap"><input type="number" id="state-other" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="stripe teal-lt on-teal-lt" style="opacity:.8;margin-top:2px">Institutional aid</div>
+      <div class="irow"><div class="ilabel">Institutional grant<small>Need-based grant from the school</small></div><div class="iwrap"><input type="number" id="inst-grant" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Institutional scholarship<small>Merit-based from the school</small></div><div class="iwrap"><input type="number" id="inst-schol" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="stripe teal-lt on-teal-lt" style="opacity:.8;margin-top:2px">Outside scholarships</div>
+      <div class="irow"><div class="ilabel">Outside scholarship 1<small>Org, employer, church, community, etc.</small></div><div class="iwrap"><input type="number" id="out1" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Outside scholarship 2</div><div class="iwrap"><input type="number" id="out2" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Outside scholarship 3</div><div class="iwrap"><input type="number" id="out3" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Outside scholarship 4</div><div class="iwrap"><input type="number" id="out4" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="subtotal teal-lt"><span class="on-teal-lt">Total grants &amp; scholarships (free money)</span><span class="on-teal-lt" id="t-free">$0</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" style="background:#E6F1FB" onclick="tog(this)">
+      <div style="flex:1"><div class="card-title on-blue-lt">Work-Study &nbsp;<span class="badge" style="background:#378ADD;color:#fff">Earned — work required</span></div><div class="card-sub on-blue-lt">Not free money — you earn it through a campus job</div></div>
+      <div class="card-total on-blue-lt" id="h-ws">$0</div><div class="chev">&#9660;</div>
+    </div>
+    <div class="card-body">
+      <div class="irow"><div class="ilabel">Federal Work-Study award<small>Max you can earn — must find a qualifying campus job</small></div><div class="iwrap"><input type="number" id="workstudy" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div style="padding:10px 16px 12px;background:#EEF6FE;font-size:11px;color:#0C447C;line-height:1.7"><strong>Important:</strong> Work-study is an offer, not a check. You must find and work a qualifying campus job to earn it. It comes as wages — not applied to your tuition bill.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head amber-lt" onclick="tog(this)">
+      <div style="flex:1"><div class="card-title on-amber-lt">Student Loans &nbsp;<span class="badge" style="background:#BA7517;color:#fff">Must repay with interest</span></div><div class="card-sub on-amber-lt">Every dollar must be paid back</div></div>
+      <div class="card-total on-amber-lt" id="h-loans">$0</div><div class="chev">&#9660;</div>
+    </div>
+    <div class="card-body">
+      <div class="irow"><div class="ilabel">Federal Subsidized Loan<small>Interest does NOT accrue while in school</small></div><div class="iwrap"><input type="number" id="sub" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Federal Unsubsidized Loan<small>Interest accrues immediately — even while in school</small></div><div class="iwrap"><input type="number" id="unsub" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Parent PLUS Loan<small>Borrowed by your parent — higher interest rate</small></div><div class="iwrap"><input type="number" id="plus" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="irow"><div class="ilabel">Other loans<small>Institutional or private loans in your package</small></div><div class="iwrap"><input type="number" id="other-loan" placeholder="0" min="0" oninput="go()" onchange="go()" onkeyup="go()" onblur="go()"></div></div>
+      <div class="subtotal amber-lt"><span class="on-amber-lt">Total loans (must be repaid)</span><span class="on-amber-lt" id="t-loans">$0</span></div>
+    </div>
+  </div>
+
+  <div style="font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#7F77DD;margin:16px 0 8px">Your results</div>
+  <div class="result purple-lt"><div style="flex:1"><div class="result-label on-purple-lt">Net Price</div><div class="result-sub on-purple-lt">COA minus free money — what you owe before loans</div></div><div class="result-val on-purple-lt" id="r-net">$0</div></div>
+  <div class="result" id="r-gap-block" style="background:#f8f8f7;border:1.5px solid #ddd">
+    <div style="flex:1"><div class="result-label" id="r-gap-label">Your gap (price after loans)</div><div class="result-sub" id="r-gap-sub" style="color:#888">Net price minus all loans</div></div>
+    <div class="result-val" id="r-gap">$0</div>
+  </div>
+  <div class="result gray-lt"><div style="flex:1"><div class="result-label on-gray-lt">Total aid package value</div><div class="result-sub on-gray-lt">Free money + work-study + loans combined</div></div><div class="result-val on-gray-lt" id="r-aid">$0</div></div>
+  <div id="insight" style="display:none;background:#FAECE7;border-left:4px solid #D85A30;border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:8px;font-size:12px;color:#993C1D;line-height:1.7"></div>
+
+  <div style="font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#378ADD;margin:16px 0 8px">Projected semester bill</div>
+  <div class="card">
+    <div class="card-head" style="background:#E6F1FB" onclick="tog(this)">
+      <div style="flex:1"><div class="card-title on-blue-lt">Semester Bill Calculator</div><div class="card-sub on-blue-lt">Auto-calculated from your numbers above — direct costs only ÷ 2</div></div>
+      <div class="card-total on-blue-lt" id="h-sem">$0</div><div class="chev">&#9660;</div>
+    </div>
+    <div class="card-body">
+      <div style="padding:10px 16px;background:#EEF6FE;font-size:11px;color:#0C447C;line-height:1.6">Everything below calculates automatically from what you entered above. <strong>There is nothing to type here.</strong></div>
+      <div class="stripe" style="background:#E6F1FB;color:#0C447C;opacity:.8">Direct costs per semester (annual ÷ 2)</div>
+      <div class="irow"><div class="ilabel">Tuition &amp; fees per semester</div><div class="computed" style="background:#E6F1FB;color:#0C447C" id="s-tuition">$0</div></div>
+      <div class="irow"><div class="ilabel">Room per semester</div><div class="computed" style="background:#E6F1FB;color:#0C447C" id="s-room">$0</div></div>
+      <div class="irow"><div class="ilabel">Meal plan per semester</div><div class="computed" style="background:#E6F1FB;color:#0C447C" id="s-board">$0</div></div>
+      <div class="subtotal" style="background:#E6F1FB"><span style="color:#0C447C">Total direct costs per semester</span><span style="color:#0C447C" id="s-direct">$0</span></div>
+      <div class="stripe teal-lt on-teal-lt" style="opacity:.8;margin-top:2px">Aid applied per semester (annual ÷ 2)</div>
+      <div class="irow"><div class="ilabel">Federal &amp; state grants per semester</div><div class="computed teal-lt on-teal-lt" id="s-fedstate">$0</div></div>
+      <div class="irow"><div class="ilabel">Institutional aid per semester</div><div class="computed teal-lt on-teal-lt" id="s-inst">$0</div></div>
+      <div class="irow"><div class="ilabel">Outside scholarships per semester</div><div class="computed teal-lt on-teal-lt" id="s-outside">$0</div></div>
+      <div class="subtotal teal-lt"><span class="on-teal-lt">Total aid applied per semester</span><span class="on-teal-lt" id="s-aid">$0</span></div>
+      <div class="stripe amber-lt on-amber-lt" style="opacity:.8;margin-top:2px">Loans applied per semester (annual ÷ 2)</div>
+      <div class="irow"><div class="ilabel">Subsidized loan per semester</div><div class="computed amber-lt on-amber-lt" id="s-sub">$0</div></div>
+      <div class="irow"><div class="ilabel">Unsubsidized loan per semester</div><div class="computed amber-lt on-amber-lt" id="s-unsub">$0</div></div>
+      <div class="irow"><div class="ilabel">Parent PLUS loan per semester</div><div class="computed amber-lt on-amber-lt" id="s-plus">$0</div></div>
+      <div class="subtotal amber-lt"><span class="on-amber-lt">Total loans per semester</span><span class="on-amber-lt" id="s-loans">$0</span></div>
+      <div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+        <div class="result purple-lt"><div style="flex:1"><div class="result-label on-purple-lt">Semester bill after free money</div><div class="result-sub on-purple-lt">What the school charges after grants — before loans</div></div><div class="result-val on-purple-lt" id="s-after-free">$0</div></div>
+        <div class="result" id="s-final-block" style="background:#f8f8f7;border:1.5px solid #ddd">
+          <div style="flex:1"><div class="result-label" id="s-final-label">Projected out-of-pocket per semester</div><div class="result-sub" id="s-final-sub" style="color:#888">After all aid and loans</div></div>
+          <div class="result-val" id="s-final">$0</div>
+        </div>
+        <div style="background:#EEF6FE;border-left:3px solid #378ADD;border-radius:0 8px 8px 0;padding:10px 14px;font-size:11px;color:#0C447C;line-height:1.7"><strong>Note:</strong> This covers direct costs only. Books, supplies, and personal items come separately.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head gray-lt" style="cursor:default"><div style="flex:1"><div class="card-title on-gray-lt">Notes &amp; questions for your financial aid office</div></div></div>
+    <div class="card-body"><div class="notes-wrap"><label>Your notes</label><textarea id="notes" placeholder="Questions, conditions on your aid, renewal requirements, appeal options..." oninput="save()" onchange="save()" onkeyup="save()"></textarea></div></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-green" onclick="exportCSV()">&#11123; Export to CSV</button>
+    <button class="btn btn-purple" onclick="window.print()">Print / Save as PDF</button>
+    <button class="btn btn-ghost" onclick="resetDecoder()">Reset worksheet</button>
+  </div>
+
+</div>
+
+<div class="pane" id="pane-compare">
+  <div class="comp-form">
+    <h3>Add a school to compare</h3>
+    <div class="fg2">
+      <div class="field"><label>School name *</label><div class="tw"><input type="text" id="c-name" placeholder="e.g. Howard University"></div></div>
+      <div class="field"><label>Academic year</label><div class="tw"><input type="text" id="c-year" placeholder="e.g. 2025-2026"></div></div>
+    </div>
+    <div style="font-size:10px;font-weight:500;color:#7F77DD;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Cost of attendance</div>
+    <div class="fg3">
+      <div class="field"><label>Tuition &amp; fees</label><div class="fw"><input type="number" id="c-tuition" placeholder="0" min="0"></div></div>
+      <div class="field"><label>Room &amp; board</label><div class="fw"><input type="number" id="c-room" placeholder="0" min="0"></div></div>
+      <div class="field"><label>Books &amp; personal</label><div class="fw"><input type="number" id="c-indirect" placeholder="0" min="0"></div></div>
+    </div>
+    <div style="font-size:10px;font-weight:500;color:#1D9E75;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Grants &amp; scholarships (free money)</div>
+    <div class="fg3">
+      <div class="field"><label>Federal grants</label><div class="fw"><input type="number" id="c-fed" placeholder="0" min="0"></div></div>
+      <div class="field"><label>State grants</label><div class="fw"><input type="number" id="c-state" placeholder="0" min="0"></div></div>
+      <div class="field"><label>Institutional aid</label><div class="fw"><input type="number" id="c-inst" placeholder="0" min="0"></div></div>
+    </div>
+    <div class="fg3">
+      <div class="field"><label>Outside scholarships</label><div class="fw"><input type="number" id="c-outside" placeholder="0" min="0"></div></div>
+      <div class="field"><label>Work-study (earned)</label><div class="fw"><input type="number" id="c-ws" placeholder="0" min="0"></div></div>
+      <div class="field"><label>Total loans offered</label><div class="fw"><input type="number" id="c-loans" placeholder="0" min="0"></div></div>
+    </div>
+    <button class="btn-add" onclick="addSchool()">+ Add this school</button>
+  </div>
+  <div id="comp-empty" class="empty-state">Add at least two schools to start comparing.</div>
+  <div id="comp-table-wrap" style="display:none">
+    <div style="font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#7F77DD;margin-bottom:8px">Side-by-side comparison</div>
+    <div class="tbl-wrap"><table><thead id="comp-thead"></thead><tbody id="comp-tbody"></tbody></table></div>
+    <div style="margin-top:8px;font-size:11px;color:#aaa">Green = best value &nbsp;|&nbsp; Red = highest cost</div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn btn-green" onclick="exportComp()">&#11123; Export comparison CSV</button>
+      <button class="btn btn-ghost" onclick="clearComp()">Clear all schools</button>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+function $(i){return document.getElementById(i);}
+function n(i){var e=$(i);return e?parseFloat(e.value)||0:0;}
+function money(v){return '$'+Math.round(Math.abs(v)).toLocaleString();}
+function set(i,v){var e=$(i);if(e)e.textContent=money(v);}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3000);}
+
+function switchTab(name,btn){
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on');});
+  document.querySelectorAll('.pane').forEach(function(e){e.classList.remove('on');});
+  btn.classList.add('on');
+  $('pane-'+name).classList.add('on');
+  if(name==='compare') renderComp();
+}
+
+function tog(h){
+  var b=h.nextElementSibling;
+  var c=h.querySelector('.chev');
+  if(b.classList.contains('hide')){b.classList.remove('hide');if(c)c.innerHTML='&#9660;';}
+  else{b.classList.add('hide');if(c)c.innerHTML='&#9658;';}
+}
+
+function go(){
+  var tuition=n('tuition'),room=n('room'),board=n('board');
+  var books=n('books'),personal=n('personal'),transport=n('transport');
+  var coa=tuition+room+board+books+personal+transport;
+
+  var pell=n('pell'),seog=n('seog'),fedOther=n('fed-other');
+  var stateGrant=n('state-grant'),stateOther=n('state-other');
+  var instGrant=n('inst-grant'),instSchol=n('inst-schol');
+  var out1=n('out1'),out2=n('out2'),out3=n('out3'),out4=n('out4');
+  var fedState=pell+seog+fedOther+stateGrant+stateOther;
+  var instAid=instGrant+instSchol;
+  var outside=out1+out2+out3+out4;
+  var free=fedState+instAid+outside;
+
+  var ws=n('workstudy');
+  var sub=n('sub'),unsub=n('unsub'),plus=n('plus'),otherLoan=n('other-loan');
+  var loans=sub+unsub+plus+otherLoan;
+
+  var netPrice=coa-free;
+  var gap=netPrice-loans;
+  var totalAid=free+ws+loans;
+
+  set('h-coa',coa); set('t-coa',coa);
+  set('h-free',free); set('t-free',free);
+  set('h-ws',ws);
+  set('h-loans',loans); set('t-loans',loans);
+  set('r-net',netPrice);
+  set('r-aid',totalAid);
+
+  var gb=$('r-gap-block'),gl=$('r-gap-label'),gs=$('r-gap-sub'),gv=$('r-gap');
+  if(coa>0&&gap<=0){
+    gv.textContent=money(Math.abs(gap));gv.style.color='#1D9E75';
+    gl.textContent='Gap — fully covered!';gl.style.color='#085041';
+    gs.textContent='Your aid and loans cover your full cost. You may receive a refund.';
+    gb.style.background='#E1F5EE';gb.style.border='1.5px solid #1D9E75';
+  } else if(coa>0&&gap>0){
+    gv.textContent=money(gap);gv.style.color='#D85A30';
+    gl.textContent='Your gap — remaining out of pocket';gl.style.color='#712B13';
+    gs.textContent='After all aid and loans. Cover with savings, payment plans, or more scholarships.';
+    gb.style.background='#FAECE7';gb.style.border='1.5px solid #D85A30';
+  } else {
+    gv.textContent='$0';gv.style.color='#1a1a1a';
+    gl.textContent='Your gap (price after loans)';gl.style.color='#1a1a1a';
+    gs.textContent='Net price minus all loans.';
+    gb.style.background='#f8f8f7';gb.style.border='1.5px solid #ddd';
+  }
+
+  var tips=[];
+  if(loans>0&&free>0){var lp=Math.round(loans/totalAid*100);tips.push('Loans make up <strong>'+lp+'%</strong> of your total aid package. The lower the better.');}
+  if(plus>0) tips.push('Your package includes a Parent PLUS Loan of <strong>'+money(plus)+'</strong>. This is borrowed by your parent and accrues interest immediately.');
+  if(unsub>0) tips.push('Your unsubsidized loan of <strong>'+money(unsub)+'</strong> starts accruing interest immediately — even while you are in school.');
+  if(gap>5000&&coa>0) tips.push('Your gap of <strong>'+money(gap)+'</strong> is significant. Consider appealing your award or finding more outside scholarships.');
+  var ins=$('insight');
+  if(tips.length){ins.innerHTML=tips.join('<br><br>');ins.style.display='block';}else{ins.style.display='none';}
+
+  var sDirect=(tuition+room+board)/2;
+  var sFedState=fedState/2,sInst=instAid/2,sOutside=outside/2,sAid=free/2;
+  var sSub=sub/2,sUnsub=unsub/2,sPlus=plus/2,sLoans=loans/2;
+  var sAfterFree=Math.max(0,sDirect-sAid);
+  var sFinal=sDirect-sAid-sLoans;
+
+  set('s-tuition',tuition/2); set('s-room',room/2); set('s-board',board/2);
+  set('s-direct',sDirect);
+  set('s-fedstate',sFedState); set('s-inst',sInst); set('s-outside',sOutside);
+  set('s-aid',sAid);
+  set('s-sub',sSub); set('s-unsub',sUnsub); set('s-plus',sPlus);
+  set('s-loans',sLoans);
+  set('s-after-free',sAfterFree);
+  set('h-sem',sAfterFree);
+
+  var sfb=$('s-final-block'),sfl=$('s-final-label'),sfs=$('s-final-sub'),sfv=$('s-final');
+  if(coa>0&&sFinal<=0){
+    sfv.textContent=money(Math.abs(sFinal));sfv.style.color='#1D9E75';
+    sfl.textContent='Semester bill fully covered!';sfl.style.color='#085041';
+    sfs.textContent='Your aid and loans cover your semester direct costs. You may receive a refund.';
+    sfb.style.background='#E1F5EE';sfb.style.border='1.5px solid #1D9E75';
+  } else if(coa>0&&sFinal>0){
+    sfv.textContent=money(sFinal);sfv.style.color='#D85A30';
+    sfl.textContent='Projected out-of-pocket per semester';sfl.style.color='#712B13';
+    sfs.textContent='After grants, scholarships, and loans — what you or your family pays each semester.';
+    sfb.style.background='#FAECE7';sfb.style.border='1.5px solid #D85A30';
+  } else {
+    sfv.textContent='$0';sfv.style.color='#1a1a1a';
+    sfl.textContent='Projected out-of-pocket per semester';sfl.style.color='#1a1a1a';
+    sfs.textContent='Enter your numbers above to see your projected semester bill.';
+    sfb.style.background='#f8f8f7';sfb.style.border='1.5px solid #ddd';
+  }
+
+  save();
+}
+
+var FIELDS=['tuition','room','board','books','personal','transport','pell','seog','fed-other','state-grant','state-other','inst-grant','inst-schol','out1','out2','out3','out4','workstudy','sub','unsub','plus','other-loan','school-name','school-year','notes'];
+function save(){var d={};FIELDS.forEach(function(i){var e=$(i);if(e)d[i]=e.value;});try{localStorage.setItem('ald-v2',JSON.stringify(d));}catch(e){}}
+function load(){try{var r=localStorage.getItem('ald-v2');if(!r)return;var d=JSON.parse(r);FIELDS.forEach(function(i){var e=$(i);if(e&&d[i]!==undefined)e.value=d[i];});go();}catch(e){}}
+function resetDecoder(){if(!confirm('Clear all entries?'))return;FIELDS.forEach(function(i){var e=$(i);if(e)e.value='';});try{localStorage.removeItem('ald-v2');}catch(e){}go();toast('Worksheet cleared.');}
+
+function exportCSV(){
+  var esc=function(v){var s=String(v||'').replace(/"/g,'""');return/[,"
+
+]/.test(s)?'"'+s+'"':s;};
+  var total_free=n('pell')+n('seog')+n('fed-other')+n('state-grant')+n('state-other')+n('inst-grant')+n('inst-schol')+n('out1')+n('out2')+n('out3')+n('out4');
+  var total_coa=n('tuition')+n('room')+n('board')+n('books')+n('personal')+n('transport');
+  var total_loans=n('sub')+n('unsub')+n('plus')+n('other-loan');
+  var rows=[
+    ['Award Letter Decoder'],['School',$('school-name').value,'Year',$('school-year').value],[],
+    ['COST OF ATTENDANCE','Amount'],['Tuition & Fees',n('tuition')],['Room',n('room')],['Board',n('board')],['Books',n('books')],['Personal',n('personal')],['Transportation',n('transport')],['Total COA',total_coa],[],
+    ['GRANTS & SCHOLARSHIPS',''],['Pell',n('pell')],['SEOG',n('seog')],['Other Federal',n('fed-other')],['State Grant',n('state-grant')],['Other State',n('state-other')],['Institutional Grant',n('inst-grant')],['Institutional Scholarship',n('inst-schol')],['Outside 1',n('out1')],['Outside 2',n('out2')],['Outside 3',n('out3')],['Outside 4',n('out4')],['Total Free Money',total_free],[],
+    ['WORK-STUDY',''],['Work-Study',n('workstudy')],[],
+    ['LOANS',''],['Subsidized',n('sub')],['Unsubsidized',n('unsub')],['PLUS',n('plus')],['Other',n('other-loan')],['Total Loans',total_loans],[],
+    ['RESULTS',''],['Net Price',total_coa-total_free],['Gap After Loans',total_coa-total_free-total_loans],[],
+    ['Notes',$('notes').value]
+  ];
+  var csv=rows.map(function(r){return r.map(esc).join(',');}).join('
+');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Award_Letter_'+new Date().toISOString().slice(0,10)+'.csv';a.click();toast('Exported!');
+}
+
+var schools=[];
+function loadSchools(){try{var r=localStorage.getItem('ald-comp-v2');if(r)schools=JSON.parse(r);}catch(e){}}
+function saveSchools(){try{localStorage.setItem('ald-comp-v2',JSON.stringify(schools));}catch(e){}}
+function cv(i){var e=$(i);return e?parseFloat(e.value)||0:0;}
+function cs(i){var e=$(i);return e?e.value.trim():'';}
+
+function addSchool(){
+  var name=cs('c-name');if(!name){alert('Please enter a school name.');return;}
+  var tuition=cv('c-tuition'),room=cv('c-room'),indirect=cv('c-indirect');
+  var fed=cv('c-fed'),state=cv('c-state'),inst=cv('c-inst'),outside=cv('c-outside');
+  var ws=cv('c-ws'),loans=cv('c-loans');
+  var coa=tuition+room+indirect,free=fed+state+inst+outside;
+  var net=coa-free,gap=net-loans;
+  schools.push({id:Date.now(),name:name,year:cs('c-year'),tuition:tuition,room:room,indirect:indirect,coa:coa,fed:fed,state:state,inst:inst,outside:outside,free:free,ws:ws,loans:loans,net:net,gap:gap});
+  saveSchools();
+  ['c-name','c-year','c-tuition','c-room','c-indirect','c-fed','c-state','c-inst','c-outside','c-ws','c-loans'].forEach(function(i){var e=$(i);if(e)e.value='';});
+  renderComp();toast(name+' added!');
+}
+
+function removeSchool(id){schools=schools.filter(function(s){return s.id!==id;});saveSchools();renderComp();}
+function clearComp(){if(!confirm('Remove all schools?'))return;schools=[];saveSchools();renderComp();}
+
+function hl(key,lower){
+  var vals=schools.map(function(s){return s[key];});
+  var valid=vals.filter(function(v){return v>0;});
+  if(valid.length<2)return vals.map(function(){return '';});
+  var best=lower?Math.min.apply(null,valid):Math.max.apply(null,valid);
+  var worst=lower?Math.max.apply(null,valid):Math.min.apply(null,valid);
+  return vals.map(function(v){return v===best&&v!==worst?'best':v===worst&&v!==best?'worst':'';});
+}
+
+function renderComp(){
+  var empty=$('comp-empty'),wrap=$('comp-table-wrap');
+  if(!schools.length){empty.style.display='block';wrap.style.display='none';return;}
+  empty.style.display='none';wrap.style.display='block';
+  var head='<tr><th style="min-width:160px">Category</th>';
+  schools.forEach(function(s){head+='<th style="min-width:130px">'+s.name+(s.year?'<br><span style="font-size:9px;opacity:.7">'+s.year+'</span>':'')+' <button class="del-btn" onclick="removeSchool('+s.id+')" title="Remove">&#10005;</button></th>';});
+  $('comp-thead').innerHTML=head+'</tr>';
+  var rows=[
+    {label:'COST OF ATTENDANCE',sec:true},
+    {label:'Tuition & Fees',key:'tuition',lower:true},{label:'Room & Board',key:'room',lower:true},{label:'Books & Personal',key:'indirect',lower:true},{label:'Total COA',key:'coa',lower:true,bold:true},
+    {label:'FREE MONEY',sec:true},
+    {label:'Federal Grants',key:'fed',lower:false},{label:'State Grants',key:'state',lower:false},{label:'Institutional Aid',key:'inst',lower:false},{label:'Outside Scholarships',key:'outside',lower:false},{label:'Total Free Money',key:'free',lower:false,bold:true},
+    {label:'WORK-STUDY',sec:true},{label:'Work-Study',key:'ws',lower:false},
+    {label:'LOANS',sec:true},{label:'Total Loans',key:'loans',lower:true},
+    {label:'RESULTS',sec:true},{label:'Net Price',key:'net',lower:true,bold:true},{label:'Gap / Out of Pocket',key:'gap',lower:true,bold:true}
+  ];
+  var body='';
+  rows.forEach(function(row){
+    if(row.sec){body+='<tr class="sec-row"><td colspan="'+(schools.length+1)+'">'+row.label+'</td></tr>';return;}
+    var h=hl(row.key,row.lower);
+    body+='<tr><td style="color:#555;'+(row.bold?'font-weight:500':'')+'">'+row.label+'</td>';
+    schools.forEach(function(s,i){
+      var v=s[row.key],cls=h[i]==='best'?'c-green':h[i]==='worst'?'c-red':'';
+      var extra=(row.key==='gap'&&v>0)?'color:#D85A30':(row.key==='gap'&&v<=0)?'color:#1D9E75':'';
+      body+='<td class="'+cls+'" style="'+(row.bold?'font-weight:500;':'')+extra+'">'+money(v)+'</td>';
+    });
+    body+='</tr>';
+  });
+  if(schools.length>=2){
+    var gaps=schools.map(function(s){return s.gap;}),minGap=Math.min.apply(null,gaps);
+    body+='<tr><td style="font-weight:500;color:#333">Best overall offer</td>';
+    schools.forEach(function(s){body+=s.gap===minGap?'<td><span style="background:#E1F5EE;color:#085041;font-size:10px;font-weight:500;padding:2px 9px;border-radius:20px">&#9733; Best offer</span></td>':'<td class="c-gray" style="font-size:11px">Gap: '+money(s.gap)+'</td>';});
+    body+='</tr>';
+  }
+  $('comp-tbody').innerHTML=body;
+}
+
+function exportComp(){
+  if(!schools.length){alert('Add at least one school first.');return;}
+  var esc=function(v){var s=String(v||'').replace(/"/g,'""');return/[,"
+
+]/.test(s)?'"'+s+'"':s;};
+  var headers=['Category'].concat(schools.map(function(s){return s.name+(s.year?' '+s.year:'');}));
+  var rows=[headers,
+    ['Tuition & Fees'].concat(schools.map(function(s){return s.tuition;})),
+    ['Room & Board'].concat(schools.map(function(s){return s.room;})),
+    ['Books & Personal'].concat(schools.map(function(s){return s.indirect;})),
+    ['Total COA'].concat(schools.map(function(s){return s.coa;})),
+    ['Federal Grants'].concat(schools.map(function(s){return s.fed;})),
+    ['State Grants'].concat(schools.map(function(s){return s.state;})),
+    ['Institutional Aid'].concat(schools.map(function(s){return s.inst;})),
+    ['Outside Scholarships'].concat(schools.map(function(s){return s.outside;})),
+    ['Total Free Money'].concat(schools.map(function(s){return s.free;})),
+    ['Work-Study'].concat(schools.map(function(s){return s.ws;})),
+    ['Total Loans'].concat(schools.map(function(s){return s.loans;})),
+    ['Net Price'].concat(schools.map(function(s){return s.net;})),
+    ['Gap'].concat(schools.map(function(s){return s.gap;}))
+  ];
+  var csv=rows.map(function(r){return r.map(esc).join(',');}).join('
+');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='School_Comparison_'+new Date().toISOString().slice(0,10)+'.csv';a.click();toast('Exported!');
+}
+
+load();
+loadSchools();
+renderComp();
+</script>
+</body>
+</html>
